@@ -6,6 +6,7 @@ import { useNavigate } from "react-router-dom";
 export default function DashboardMenu() {
   const role = localStorage.getItem("role");
   const isAdmin = role === "admin";
+  const isRole = role === "user"
 
   // ✅ State to toggle forms
   const [showProjectForm, setShowProjectForm] = useState(false);
@@ -14,14 +15,14 @@ export default function DashboardMenu() {
   return (
     <div className="dashboard-menu">
         <div className="dashboard-btn-row">
-  <button
+{isRole &&   <button
       className="dashboard-btn" 
       onClick={() => {
         setShowProjectForm(prev => !prev);
         setShowUserForm(false); // hide user form if open
       }}>
         Create Project
-      </button>
+      </button>}
 
       {isAdmin && (
         <button

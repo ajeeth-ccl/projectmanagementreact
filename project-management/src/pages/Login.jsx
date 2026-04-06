@@ -46,8 +46,12 @@ if (!valid) return;
       localStorage.setItem("username", data.user.username);
       localStorage.setItem("role", data.user.role);
 
-  
-  navigate("/dashboard");
+  const role = localStorage.getItem("role")
+ if (role === "admin") {
+  navigate("/dashboard/admin/projects");   // ✅ FIX
+} else {
+  navigate("/dashboard");                 // normal user
+}
 
     } else {
     setUsernameError(data.message||"Invalid credentials")

@@ -3,21 +3,26 @@ import React, { useState, useEffect } from "react";
 import CreateProject from "./CreateProject";
 import ProjectCard from "./ProjectCard";
 import { useLocation } from "react-router-dom";
+import Pagination from "./Pagination";
+import Search from "./Search";
 
 export default function ProjectPage() {
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
+  const[page,setPage] = useState(1)
+  const[total,setTotal] = useState(0)
+  const[search,setSearch]=useState("")
+  const limit = 5
 
   // Get JWT token from localStorage
   const token = localStorage.getItem("token");
   const location = useLocation()
 
-  useEffect(() => {
-    const fetchProjects = async () => {
+   const fetchProjects = async () => {
       if (!token) return; // Prevent fetching if no token
 
       try {
-        const res = await fetch("http://localhost:5000/projects", {
+        const res = await fetch(`http://localhost:5000/projects?page=${page}&limit=${limit}&search=${search}`, {
           headers: {
             "Authorization": `Bearer ${token}`, // Send JWT
           },
@@ -29,9 +34,12 @@ export default function ProjectPage() {
           setLoading(false);
           return;
         }
+      
 
         const data = await res.json();
-        setProjects(data.reverse());
+        setProjects(data.data || []);
+        setTotal(data.total || 0)
+        
       } catch (err) {
         console.error("Fetch Projects Error:", err);
         alert("Server error. Try again later.");
@@ -40,8 +48,9 @@ export default function ProjectPage() {
       }
     };
 
+  useEffect(() => {
     fetchProjects();
-  }, [token,location]);
+  }, [token,location,page,search]);
 
   // const addProject = async (project) => {
   //   try {
@@ -96,6 +105,12 @@ export default function ProjectPage() {
     <div className="project-page">
       {/* <CreateProject addProject={addProject} /> */}
       <h3>PROJECTS</h3>
+      <Search value={search}
+               onChange={(val)=>{setSearch(val)
+                setPage(1)
+               }}
+               placeholder="search projects"/>
+
   <table border="1" cellPadding="10">
     <thead>
       <tr>
@@ -122,6 +137,7 @@ export default function ProjectPage() {
       }
     </tbody>
   </table>
+  <Pagination page={page} setPage={setPage} limit={limit} total={total}/>
     </div>
   );
 }

@@ -1,35 +1,43 @@
 import React, { useEffect, useState } from "react";
+import Pagination from "../components/Pagination";
+import Search from "../components/Search";
 
 export default function Reports() {
   const [logs, setLogs] = useState([]);
+  const[page,setPage] = useState(1)
+  const[total,setTotal]=useState(0)
+  const[search,setSearch] = useState("")
+  const limit = 5
 
   const token = localStorage.getItem("token");
+    const fetchLogs = async()=>{
+      if(!token)return
 
-  useEffect(() => {
-    fetch("http://localhost:5000/logs", {
+     const res =   await fetch(`http://localhost:5000/logs?page=${page}&limit=${limit}&search=${search}`, {
       headers: {
         Authorization: `Bearer ${token}`,
       },
     })
-      .then((res) => res.json())
-      .then((data) => {
-        console.log("📊 LOGS FROM API:", data); // ✅ DEBUG
+      const data = await res.json()
+ 
+ setLogs(data.data || [])
+ setTotal(data.total || 0)
+     } 
+  
 
-        if (Array.isArray(data)) {
-          setLogs(data);
-        } else {
-          console.error("Logs response is not an array:", data);
-          setLogs([]);
-        }
-      })
-      .catch((err) => {
-        console.error("Error fetching logs:", err);
-      });
-  }, [token]);
+  useEffect(() => {
+ fetchLogs()
+  }, [token,page,search]);
 
  return (
   <div className="report-page">
     <h3>REPORTS</h3>
+    <Search value={search}
+         onChange={(val)=>{
+          setSearch(val)
+          setPage(1)
+         }}
+         placeholder="search Logs"/>
 
     {logs.length === 0 ? (
       <p>No logs found</p>
@@ -44,8 +52,9 @@ export default function Reports() {
         </thead>
 
         <tbody>
-          {logs.map((log) => (
+          {logs.map((log,index) => (
             <tr key={log._id}>
+
               <td><b>{log.action}</b></td>
 
               <td>{JSON.stringify(log.data)}</td>
@@ -57,7 +66,9 @@ export default function Reports() {
           ))}
         </tbody>
       </table>
+  
     )}
+    <Pagination page={page} setPage={setPage} limit={limit} total={total}/>
   </div>
 );
 }

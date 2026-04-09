@@ -48,9 +48,9 @@ if (!valid) return;
 
   const role = localStorage.getItem("role")
  if (role === "admin") {
-  navigate("/dashboard/admin/projects");   // ✅ FIX
+  navigate("/dashboard/admin/projects");   
 } else {
-  navigate("/dashboard");                 // normal user
+  navigate("/dashboard");                 
 }
 
     } else {

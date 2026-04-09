@@ -198,3 +198,30 @@ margin-right: 25px;
 .projectcard-btn{
   cursor: pointer;
 }
+
+table {
+    width: 100%; /* or a fixed width like 800px */
+    table-layout: fixed; /* ensures columns don't auto-resize */
+}
+
+table td, table th {
+    word-wrap: break-word; /* wrap long text instead of stretching */
+
+  
+}
+.page-buttons {
+   margin-top: 10px;
+}
+.prev-button{
+  margin-right: 5px;
+}
+.next-button{
+  margin-left: 5px;
+}
+
+.search-input{
+ padding: 10px 15px;
+  border: 0;
+  margin-bottom: 25px;
+  width: 250px;
+}
